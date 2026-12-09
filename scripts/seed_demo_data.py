@@ -256,7 +256,7 @@ def seed_demo_environment(
             admin_user = User(
                 username=admin_username,
                 email="demo.admin@demo-locker.local",
-                full_name="Alex Mercer [DEMO Admin]",
+                full_name="Bhavya",
                 badge_or_staff_id="DEMO-ADM-001",
                 role=ROLE_ADMIN,
                 is_active=True,
@@ -284,10 +284,14 @@ def seed_demo_environment(
             )
         else:
             users_existing += 1
+            admin_changed = False
+            if admin_user.full_name != "Bhavya":
+                admin_user.full_name = "Bhavya"
+                admin_changed = True
             if rotate_passwords:
-                new_pw = fixed_password or _generate_temp_password("Adm")
+                new_pw = admin_password or fixed_password or _generate_temp_password("Adm")
                 admin_user.set_password(new_pw)
-                db.session.commit()
+                admin_changed = True
                 issued_credentials.append(
                     {
                         "username": admin_user.username,
@@ -296,6 +300,8 @@ def seed_demo_environment(
                         "status": "password_rotated",
                     }
                 )
+            if admin_changed:
+                db.session.commit()
 
         staff_specs = [
             (

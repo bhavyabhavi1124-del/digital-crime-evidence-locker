@@ -40,7 +40,7 @@ Temporary random demo passwords are generated securely when `seed_demo_data.py` 
 
 | Role | Username | Full Name | Staff/Badge ID |
 | :--- | :--- | :--- | :--- |
-| System Administrator | `demo_admin` | Alex Mercer `[DEMO Admin]` | `DEMO-ADM-001` |
+| System Administrator | `demo_admin` | Bhavya | `DEMO-ADM-001` |
 | Police Station Staff | `demo_police_1` | Sgt. Maya Lin `[DEMO Police]` | `DEMO-POL-101` |
 | Police Station Staff | `demo_police_2` | Ofc. Daniel Brooks `[DEMO Police]` | `DEMO-POL-102` |
 | Evidence Room Staff | `demo_evidence_1` | Claire Vance `[DEMO Evidence Room]` | `DEMO-EVD-201` |

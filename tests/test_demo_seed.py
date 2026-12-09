@@ -105,7 +105,13 @@ def test_seed_demo_idempotent_counts_files_custody_reports_and_isolation(tmp_pat
     creds = {c["username"]: c["password"] for c in s1.issued_credentials}
 
     with demo_app.app_context():
-        # Verify all 4 roles present
+        # Verify demo_admin profile & all 4 roles present
+        admin_user = User.query.filter_by(username="demo_admin").first()
+        assert admin_user is not None
+        assert admin_user.full_name == "Bhavya"
+        assert admin_user.role == ROLE_ADMIN
+        assert admin_user.badge_or_staff_id == "DEMO-ADM-001"
+
         roles_present = {u.role for u in User.query.all()}
         assert roles_present == {
             ROLE_ADMIN,
@@ -203,3 +209,47 @@ def test_seed_demo_idempotent_counts_files_custody_reports_and_isolation(tmp_pat
     # Verify original development locker.db was untouched byte-for-byte
     if prod_hash_before is not None:
         assert hashlib.sha256(PROD_DEV_DB.read_bytes()).hexdigest() == prod_hash_before
+
+
+def test_seed_demo_updates_existing_admin_display_name_idempotently(tmp_path):
+    """Re-running seed_demo_environment updates an older demo_admin full_name to Bhavya without altering credentials."""
+    demo_db = tmp_path / "legacy_name_demo.db"
+    demo_storage = tmp_path / "legacy_name_locker"
+
+    s1 = seed_demo_environment(db_path=demo_db, storage_dir=demo_storage)
+    orig_admin_pw = next(
+        c["password"] for c in s1.issued_credentials if c["username"] == "demo_admin"
+    )
+
+    check_app = create_app(
+        "testing",
+        test_config={
+            "SQLALCHEMY_DATABASE_URI": f"sqlite:///{demo_db.resolve().as_posix()}",
+            "EVIDENCE_STORAGE_DIR": str(demo_storage.resolve()),
+        },
+    )
+    with check_app.app_context():
+        admin_row = User.query.filter_by(username="demo_admin").first()
+        admin_row.full_name = "Alex Mercer [DEMO Admin]"
+        db.session.commit()
+        db.session.remove()
+        db.engine.dispose()
+
+    # Re-seed without rotating passwords
+    s2 = seed_demo_environment(db_path=demo_db, storage_dir=demo_storage)
+    assert s2.users_created == 0
+    assert s2.users_existing == 6
+    assert s2.cases_created == 0
+    assert s2.suspects_created == 0
+    assert s2.evidence_created == 0
+    assert s2.custody_events_created == 0
+
+    with check_app.app_context():
+        updated_admin = User.query.filter_by(username="demo_admin").first()
+        assert updated_admin.full_name == "Bhavya"
+        assert updated_admin.username == "demo_admin"
+        assert updated_admin.role == ROLE_ADMIN
+        assert updated_admin.badge_or_staff_id == "DEMO-ADM-001"
+        assert updated_admin.check_password(orig_admin_pw) is True
+        db.session.remove()
+        db.engine.dispose()
