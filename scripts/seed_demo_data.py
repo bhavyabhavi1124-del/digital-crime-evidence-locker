@@ -54,6 +54,7 @@ class DemoSeedSummary:
     custody_events_created: int
     audit_logs_total: int
     custody_chains_verified: int
+    evidence_files_verified: int
     issued_credentials: list[dict[str, str]]
 
 
@@ -143,9 +144,14 @@ def seed_demo_environment(
     storage_dir: Path = DEFAULT_DEMO_STORAGE,
     rotate_passwords: bool = False,
     fixed_password: str | None = None,
+    admin_password: str | None = None,
+    staff_password: str | None = None,
+    verify_evidence_files: bool = True,
+    load_env: bool = True,
 ) -> DemoSeedSummary:
     """Initialize schema and idempotently seed demo users, cases, suspects, evidence, and custody."""
-    load_dotenv(PROJECT_ROOT / ".env", override=False)
+    if load_env:
+        load_dotenv(PROJECT_ROOT / ".env", override=False)
 
     resolved_db = db_path.resolve()
     resolved_storage = storage_dir.resolve()
@@ -193,7 +199,8 @@ def seed_demo_environment(
         verify_custody_chain,
         verify_evidence_integrity,
     )
-    from app.services.evidence_service import register_evidence
+    from app.security.validators import validate_password_strength
+    from app.services.evidence_service import compute_file_sha256, register_evidence, resolve_safe_storage_path
     from app.services.suspect_service import create_suspect
     from app.services.user_service import create_user, reset_user_password
 
@@ -206,6 +213,14 @@ def seed_demo_environment(
             "SMTP_ENABLED": False,
         },
     )
+
+    for custom_pw in (fixed_password, admin_password, staff_password):
+        if custom_pw:
+            pw_errs = validate_password_strength(custom_pw)
+            if pw_errs:
+                raise RuntimeError(
+                    "Provided demo password does not meet password strength requirements."
+                )
 
     issued_credentials: list[dict[str, str]] = []
     users_created = 0
@@ -237,7 +252,7 @@ def seed_demo_environment(
         admin_username = "demo_admin"
         admin_user = User.query.filter_by(username=admin_username).first()
         if admin_user is None:
-            admin_pw = fixed_password or _generate_temp_password("Adm")
+            admin_pw = admin_password or fixed_password or _generate_temp_password("Adm")
             admin_user = User(
                 username=admin_username,
                 email="demo.admin@demo-locker.local",
@@ -329,7 +344,7 @@ def seed_demo_environment(
         for uname, email, full_name, badge, role, pw_prefix in staff_specs:
             existing_u = User.query.filter_by(username=uname).first()
             if existing_u is None:
-                pw = fixed_password or _generate_temp_password(pw_prefix)
+                pw = staff_password or fixed_password or _generate_temp_password(pw_prefix)
                 res = create_user(
                     username=uname,
                     email=email,
@@ -823,6 +838,7 @@ def seed_demo_environment(
         audit_total = AuditLog.query.count()
 
         verified_chains = 0
+        verified_files = 0
         for ev in Evidence.query.order_by(Evidence.id.asc()).all():
             chk = verify_custody_chain(ev.id)
             if not chk.valid:
@@ -830,6 +846,18 @@ def seed_demo_environment(
                     f"Custody chain verification failed on {ev.evidence_code}: {chk.message}"
                 )
             verified_chains += 1
+            if verify_evidence_files:
+                fpath = resolve_safe_storage_path(resolved_storage, ev.storage_path)
+                if not fpath.is_file():
+                    raise RuntimeError(
+                        f"Seeded evidence file missing for {ev.evidence_code}."
+                    )
+                actual_hash = compute_file_sha256(fpath)
+                if actual_hash != ev.sha256_hash:
+                    raise RuntimeError(
+                        f"Seeded evidence SHA-256 mismatch for {ev.evidence_code}."
+                    )
+                verified_files += 1
 
         db.session.remove()
         db.engine.dispose()
@@ -848,6 +876,7 @@ def seed_demo_environment(
         custody_events_created=max(0, custody_after - custody_before),
         audit_logs_total=audit_total,
         custody_chains_verified=verified_chains,
+        evidence_files_verified=verified_files,
         issued_credentials=issued_credentials,
     )
 

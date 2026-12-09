@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: digital-crime-evidence-locker-demo
+    runtime: python
+    plan: free
+    autoDeploy: true
+    buildCommand: pip install -r requirements.txt
+    startCommand: python render_start.py
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.1
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "True"
+      - key: TRUST_PROXY_HEADERS
+        value: "True"
+      - key: HOST
+        value: 0.0.0.0
+      - key: SMTP_ENABLED
+        value: "False"
+      - key: DEMO_DATABASE_PATH
+        value: instance/render_demo_locker.db
+      - key: DEMO_EVIDENCE_STORAGE_DIR
+        value: instance/render_demo_evidence_locker
+      - key: DEMO_ADMIN_PASSWORD
+        sync: false
+      - key: DEMO_STAFF_PASSWORD
+        sync: false

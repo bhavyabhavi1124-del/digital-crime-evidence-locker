@@ -94,6 +94,7 @@ class ProductionConfig(BaseConfig):
 
     DEBUG = False
     SESSION_COOKIE_SECURE = _env_bool("SESSION_COOKIE_SECURE", True)
+    TRUST_PROXY_HEADERS = _env_bool("TRUST_PROXY_HEADERS", False)
 
 
 CONFIG_MAP = {

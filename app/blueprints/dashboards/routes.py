@@ -1,9 +1,11 @@
 """Role-protected dashboard entry routes."""
 
-from flask import redirect, render_template, url_for
+from flask import jsonify, redirect, render_template, url_for
 from flask_login import current_user
+from sqlalchemy import text
 
 from app.blueprints.dashboards import dashboards_bp
+from app.extensions import db
 from app.models.user import (
     ROLE_ADMIN,
     ROLE_EVIDENCE_STAFF,
@@ -27,6 +29,17 @@ def index():
     if current_user.is_authenticated:
         return redirect(url_for(current_user.dashboard_endpoint))
     return redirect(url_for("auth.login"))
+
+
+@dashboards_bp.route("/health", methods=["GET"])
+def health():
+    """Lightweight health check endpoint for Render platform readiness probes."""
+    try:
+        db.session.execute(text("SELECT 1;"))
+        return jsonify({"status": "ok"}), 200
+    except Exception:
+        db.session.rollback()
+        return jsonify({"status": "unavailable"}), 503
 
 
 @dashboards_bp.route("/admin/dashboard")

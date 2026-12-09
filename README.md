@@ -75,3 +75,4 @@ pytest
 - Portable setup and Waitress startup scripts: [setup.bat](setup.bat), [run.bat](run.bat), and WSGI entry point [wsgi.py](wsgi.py).
 - Production & teammate guides: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and [docs/TEAM_HANDOFF.md](docs/TEAM_HANDOFF.md).
 - Complete automated test verification (Phases 1–8): **46 passed in 39.71s** (`.\.venv\Scripts\python.exe -m pytest`).
+- Render Free Judge Demo Hosting Guide: [docs/RENDER_DEPLOYMENT.md](docs/RENDER_DEPLOYMENT.md) and Blueprint [render.yaml](render.yaml).
