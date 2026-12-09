@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Custody History {{ evidence.evidence_code }} | Digital Crime Evidence Locker{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Chain of Custody: <code>{{ evidence.evidence_code }}</code></h1>
+    <p class="text-muted small mb-0">
+      {{ evidence.evidence_title }} &bull; Case <code>{{ evidence.case.case_number }}</code>
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('evidence.evidence_detail', evidence_id=evidence.id) }}" class="btn btn-outline-secondary btn-sm">Evidence Details</a>
+    <form method="post" action="{{ url_for('reports.reports_export') }}" class="m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="report_type" value="chain_of_custody">
+      <input type="hidden" name="export_format" value="pdf">
+      <input type="hidden" name="evidence_code" value="{{ evidence.evidence_code }}">
+      <button type="submit" class="btn btn-outline-dark btn-sm">Export Custody PDF</button>
+    </form>
+    {% if current_user.role in ('admin', 'evidence_staff', 'investigator') %}
+    <form method="post" action="{{ url_for('custody.custody_verify_integrity', evidence_id=evidence.id) }}" class="m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-outline-success btn-sm">Verify File SHA-256</button>
+    </form>
+    {% endif %}
+    {% if not evidence.is_archived %}
+      {% if current_user.role == 'evidence_staff' %}
+        {% if 'RECEIVED' in allowed_next %}
+          <a href="{{ url_for('custody.custody_receive', evidence_id=evidence.id) }}" class="btn btn-primary btn-sm">Receive</a>
+        {% endif %}
+        {% if 'STORED' in allowed_next %}
+          <a href="{{ url_for('custody.custody_storage', evidence_id=evidence.id) }}" class="btn btn-primary btn-sm">Store in Locker</a>
+        {% endif %}
+        {% if 'TRANSFERRED' in allowed_next %}
+          <a href="{{ url_for('custody.custody_transfer', evidence_id=evidence.id) }}" class="btn btn-outline-primary btn-sm">Transfer</a>
+        {% endif %}
+        {% if 'RETRIEVED' in allowed_next %}
+          <a href="{{ url_for('custody.custody_retrieve', evidence_id=evidence.id) }}" class="btn btn-outline-warning btn-sm">Retrieve</a>
+        {% endif %}
+        {% if 'RETURNED' in allowed_next %}
+          <a href="{{ url_for('custody.custody_return', evidence_id=evidence.id) }}" class="btn btn-outline-info btn-sm">Return</a>
+        {% endif %}
+      {% elif current_user.role == 'investigator' %}
+        {% if 'RETRIEVED' in allowed_next %}
+          <a href="{{ url_for('custody.custody_retrieve', evidence_id=evidence.id) }}" class="btn btn-primary btn-sm">Retrieve Evidence</a>
+        {% endif %}
+        {% if 'RETURNED' in allowed_next and evidence.current_custodian_id == current_user.id %}
+          <a href="{{ url_for('custody.custody_return', evidence_id=evidence.id) }}" class="btn btn-outline-primary btn-sm">Return Evidence</a>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Current Custody Status</div>
+        <div class="h5 fw-bold mt-1 mb-0">
+          <span class="badge bg-primary">{{ evidence.custody_status_label }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Current Custodian</div>
+        <div class="fw-semibold mt-1">
+          {% if evidence.current_custodian %}
+            {{ evidence.current_custodian.full_name }}
+            <div class="small text-muted"><code>{{ evidence.current_custodian.username }}</code> ({{ evidence.current_custodian.role_label }})</div>
+          {% else %}
+            <span class="text-muted">Unassigned</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Current Storage / Locker</div>
+        <div class="small mt-1">
+          {% if evidence.current_storage_location %}
+            <div class="fw-semibold">{{ evidence.current_storage_location }}</div>
+            <div>Locker: <code>{{ evidence.current_locker_reference or '-' }}</code></div>
+          {% else %}
+            <span class="text-muted">Not yet assigned to locker</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Ledger Hash Chain</div>
+        <div class="mt-1">
+          {% if chain_check.valid %}
+            <span class="badge bg-success">CHAIN VERIFIED</span>
+          {% else %}
+            <span class="badge bg-danger">CHAIN ALERT</span>
+          {% endif %}
+          <div class="small text-muted mt-1">{{ chain_check.message }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white fw-bold">Append-Only Custody &amp; Integrity Timeline ({{ events|length }})</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Event Date/Time (UTC)</th>
+          <th>Event Type</th>
+          <th>Performing User</th>
+          <th>Previous Custodian</th>
+          <th>New Custodian</th>
+          <th>From / To Location</th>
+          <th>Storage / Locker</th>
+          <th>Notes &amp; Integrity</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in events %}
+        <tr>
+          <td class="small text-muted">{{ row.id }}</td>
+          <td class="small">{{ row.event_datetime.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td>
+            <span class="badge {% if row.event_type == 'INTEGRITY_FAILED' %}bg-danger{% elif row.event_type == 'INTEGRITY_VERIFIED' %}bg-success{% else %}bg-primary{% endif %}">
+              {{ row.event_type }}
+            </span>
+          </td>
+          <td class="small"><code>{{ row.performed_by.username }}</code></td>
+          <td class="small">{{ row.from_user.username if row.from_user else '-' }}</td>
+          <td class="small">{{ row.to_user.username if row.to_user else '-' }}</td>
+          <td class="small">
+            <div>From: {{ row.from_location or '-' }}</div>
+            <div>To: {{ row.to_location or '-' }}</div>
+          </td>
+          <td class="small">
+            {% if row.storage_location or row.locker_reference %}
+              <div>{{ row.storage_location or '-' }}</div>
+              <code>{{ row.locker_reference or '-' }}</code>
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td class="small">
+            <div>{{ row.notes }}</div>
+            {% if row.verification_result %}
+              <span class="badge {% if row.verification_result == 'MATCHED' %}bg-success{% else %}bg-danger{% endif %} mt-1">
+                {{ row.verification_result }}
+              </span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-muted py-4">No custody events recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white fw-bold">
+    File Download &amp; Integrity Audit Activity (Separate from Custody Ledger)
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Time (UTC)</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>Outcome</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for audit in download_audits %}
+        <tr>
+          <td class="small text-muted">{{ audit.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td class="small"><code>{{ audit.username_snapshot or '-' }}</code></td>
+          <td class="small">{{ audit.action }}</td>
+          <td><span class="badge {% if audit.outcome == 'SUCCESS' %}bg-success{% else %}bg-danger{% endif %}">{{ audit.outcome }}</span></td>
+          <td class="small">{{ audit.details }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-3">No file download audit records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

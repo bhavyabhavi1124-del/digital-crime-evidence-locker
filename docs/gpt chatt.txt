@@ -1,0 +1,880 @@
+Continued from
+Digital Evidence System (9)
+in short format  as i mentioned
+Take the uploaded reference diagram as a guide and generate a professional DFD Level 0 (Context Diagram) for our project titled DIGITAL CRIME EVIDENCE PROTECTION LOCKER SYSTEM.
+
+Show one central process representing the complete system and five external entities: System Administrator, Police Station Staff, Evidence Room Staff, Investigation Staff, and Email Service (SMTP).
+
+Clearly represent data flows such as login details, case information, suspect details, evidence uploads, evidence retrieval requests, custody records, reports, audit records, and security email alerts.
+
+Follow standard DFD notation, use labelled directional arrows, maintain a clean academic layout, and ensure technical accuracy. Do not include internal database tables or detailed modules.
+
+for er diagram
+Use this prompt to generate the ER diagram for your project, following the same reference-based approach:
+
+Take the uploaded reference diagram as a guide and generate a professional Entity Relationship (ER) Diagram for our project titled DIGITAL CRIME EVIDENCE PROTECTION LOCKER SYSTEM.
+
+Include the following seven database entities:
+
+USERS
+
+CASES
+
+SUSPECTS
+
+EVIDENCE
+
+CHAIN_OF_CUSTODY
+
+AUDIT_LOGS
+
+LOGIN_ATTEMPTS
+
+Show the attributes of each entity, clearly marking Primary Keys (PK) and Foreign Keys (FK). Represent the relationships between entities using standard ER diagram notation and appropriate cardinalities (1:1, 1:M, or M:N).
+
+Ensure that:
+
+All relationships are logically correct.
+
+Foreign keys connect to their corresponding primary keys.
+
+Entity and attribute names match the actual database schema.
+
+No additional entities or attributes are invented.
+
+The diagram is neatly arranged, readable, and suitable for a 3rd-year B.E. Computer Science engineering project report.
+
+Use standard ER notation, clear relationship lines, and a clean academic layout.
+
+Important: Upload your actual database schema when generating the diagram. The entity names alone are not enough to establish the correct attributes, foreign keys, and cardinalities.
+
+i checked TC-03 and 12
+its working
+Then update TC-03 and TC-12 to PASS (P) in Chapter 6.
+
+Test Case ID	Test Case Name	Actual Output	Status
+TC-03	User Management	The system successfully created a new user and stored the user details.	P
+TC-12	Input Validation	The system displayed validation messages when mandatory fields were left empty and prevented incomplete submission.	P
+Your testing summary should now reflect 12/12 test cases passed, provided you have verified all the other ten test cases as well.
+
+
+
+
+
+Continued from
+Digital Evidence System (8)
+give whole appendix
+Below is the complete Appendix B – Detailed Test Cases for your Digital Crime Evidence Protection Locker System. It follows the 12 test cases in your existing Chapter 6 and expands each into a detailed format suitable for your VTU project report.
+
+You can copy this directly into Word. Fill in the actual output and Pass/Fail status after executing each test.
+
+APPENDIX B
+DETAILED TEST CASES
+B.1 INTRODUCTION
+This appendix presents the detailed test cases designed for the Digital Crime Evidence Protection Locker System. Testing is performed to verify that the developed application functions according to the specified requirements.
+
+The test cases cover the major modules of the system, including user authentication, user management, case management, suspect management, evidence registration, evidence upload, evidence retrieval, chain-of-custody tracking, audit logs, role-based access control and input validation.
+
+Each test case includes a test case ID, objective, preconditions, test steps, input data, expected output, actual output and test status.
+
+B.2 TESTING ENVIRONMENT
+The application is tested in the following software environment:
+
+Operating System: Windows 10/11
+
+Programming Language: Python 3
+
+Backend Framework: Flask
+
+Frontend Technologies: HTML, CSS, JavaScript and Bootstrap
+
+Database: SQLite
+
+Development Environment: Visual Studio Code
+
+Web Browser: Chrome or another supported browser
+
+B.3 DETAILED TEST CASES
+TC-01: VALID LOGIN
+Test Case ID: TC-01
+
+Module: User Authentication
+
+Objective: To verify that registered users can log in using valid credentials.
+
+Precondition: A registered user account must exist in the database.
+
+Test Steps:
+
+Open the application login page.
+
+Enter a valid username.
+
+Enter the corresponding password.
+
+Click the Login button.
+
+Input Data:
+
+Username: admin
+
+Password: Valid administrator password
+
+Expected Output: The system should authenticate the user and redirect to the appropriate dashboard.
+
+Actual Output: __________________________
+
+Status: Pass / Fail
+
+TC-02: INVALID LOGIN
+Test Case ID: TC-02
+
+Module: User Authentication
+
+Objective: To verify that the system rejects incorrect login credentials.
+
+Precondition: The application login page must be accessible.
+
+Test Steps:
+
+Open the login page.
+
+Enter an incorrect username or password.
+
+Click the Login button.
+
+Observe the system response.
+
+Input Data:
+
+Username: Invalid username
+
+Password: Incorrect password
+
+Expected Output: The system should reject the login request and display an appropriate error message.
+
+Actual Output: __________________________
+
+Status: Pass / Fail
+
+TC-03: USER MANAGEMENT
+Test Case ID: TC-03
+
+Module: User Management
+
+Objective: To verify that the System Administrator can create a new user account.
+
+Precondition: The System Administrator must be logged in.
+
+Test Steps:
+
+Open the User Management section.
+
+Select the option to create a new user.
+
+Enter the required user information.
+
+Select an appropriate user role.
+
+Save the information.
+
+Input Data:
+
+Username: officer_demo
+
+Full Name: Demo Officer
+
+Email: officer@example.com
+
+Role: Police Station Staff
+
+Password: Valid password
+
+Expected Output: The system should create the user account and display a confirmation message.
+
+Actual Output: __________________________
+
+Status: Pass / Fail
+
+TC-04: CASE REGISTRATION
+Test Case ID: TC-04
+
+Module: Case Management
+
+Objective: To verify that users with the required permissions can register a new crime case.
+
+Precondition: The user must be logged in and have permission to register cases.
+
+Test Steps:
+
+Open the Case Management section.
+
+Select Add New Case.
+
+Enter the case number, title and description.
+
+Enter the required case details.
+
+Submit the form.
+
+Input Data:
+
+Case Number: CASE001
+
+Case Title: Online Threat Investigation
+
+Description: A reported incident involving threatening messages received through an online platform.
+
+Case Status: Open
+
+Expected Output: The case details should be validated and saved successfully in the database.
+
+Actual Output: __________________________
+
+Status: Pass / Fail
+
+TC-05: SUSPECT REGISTRATION
+Test Case ID: TC-05
+
+Module: Suspect Management
+
+Objective: To verify that suspect information can be added and associated with an existing case.
+
+Precondition: A case must already be registered.
+
+Test Steps:
+
+Open the Suspect Management section.
+
+Select Add Suspect.
+
+Enter the suspect information.
+
+Select the associated case.
+
+Submit the form.
+
+Input Data:
+
+Suspect Name: Demo Suspect
+
+Case Number: CASE001
+
+Additional Details: Sample information for demonstration.
+
+Expected Output: The suspect information should be saved and linked to the selected case.
+
+Actual Output: __________________________
+
+Status: Pass / Fail
+
+TC-06: EVIDENCE REGISTRATION
+Test Case ID: TC-06
+
+Module: Evidence Management
+
+Objective: To verify that digital evidence details can be registered in the system.
+
+Precondition: A valid case must exist in the database.
+
+Test Steps:
+
+Open the Evidence Management section.
+
+Select Add Evidence.
+
+Enter the evidence name, type and description.
+
+Associate the evidence with the appropriate case.
+
+Submit the information.
+
+Input Data:
+
+Evidence Name: Threatening Message Screenshot
+
+Evidence Type: Image
+
+Description: Screenshot of a reported threatening message.
+
+Case Number: CASE001
+
+Expected Output: The evidence details should be saved successfully and associated with the selected case.
+
+Actual Output: __________________________
+
+Status: Pass / Fail
+
+TC-07: EVIDENCE UPLOAD
+Test Case ID: TC-07
+
+Module: Evidence Management
+
+Objective: To verify that supported digital evidence files can be uploaded and stored.
+
+Precondition: The user must be logged in and have the required upload permissions.
+
+Test Steps:
+
+Open the Evidence Management section.
+
+Select the evidence upload option.
+
+Choose a supported file from the computer.
+
+Enter the required evidence information.
+
+Submit the upload form.
+
+Verify the upload confirmation.
+
+Input Data:
+
+File Name: evidence_demo.txt
+
+File Type: TXT
+
+Evidence Description: Sample digital evidence document.
+
+Expected Output: The system should upload the selected file to the configured server-side storage directory and save its metadata in the database.
+
+Actual Output: __________________________
+
+Status: Pass / Fail
+
+TC-08: EVIDENCE RETRIEVAL
+Test Case ID: TC-08
+
+Module: Evidence Retrieval
+
+Objective: To verify that previously registered evidence can be searched and retrieved.
+
+Precondition: Evidence must already be registered and stored in the system. The user must have retrieval permission.
+
+Test Steps:
+
+Open the Evidence Retrieval section.
+
+Enter an existing evidence ID or supported search information.
+
+Click the Search button.
+
+View the retrieved evidence details.
+
+Access the file if permitted.
+
+Input Data:
+
+Evidence ID: Existing registered evidence ID.
+
+Expected Output: The system should display the corresponding evidence information and provide access to the stored file according to user permissions.
+
+Actual Output: __________________________
+
+Status: Pass / Fail
+
+TC-09: CHAIN-OF-CUSTODY MANAGEMENT
+Test Case ID: TC-09
+
+Module: Chain-of-Custody Management
+
+Objective: To verify that evidence handling and transfer information can be recorded.
+
+Precondition: An evidence record must already exist.
+
+Test Steps:
+
+Open the Chain-of-Custody section.
+
+Select an existing evidence record.
+
+Enter the handling or transfer details.
+
+Add relevant remarks.
+
+Save the custody information.
+
+Input Data:
+
+Evidence ID: Existing evidence ID
+
+Action: Evidence Received
+
+Remarks: Evidence received for investigation.
+
+Expected Output: The system should save the custody record with the associated evidence and relevant handling information.
+
+Actual Output: __________________________
+
+Status: Pass / Fail
+
+TC-10: AUDIT LOG MANAGEMENT
+Test Case ID: TC-10
+
+Module: Audit Log Management
+
+Objective: To verify that important activities performed by users are recorded in the audit logs.
+
+Precondition: A registered user must be able to log in and perform system activities.
+
+Test Steps:
+
+Log in using valid credentials.
+
+Perform an activity such as registering a case or uploading evidence.
+
+Open the Audit Logs section using an authorized account.
+
+Search for the recorded activity.
+
+Verify the displayed information.
+
+Input Data:
+
+User: Registered system user
+
+Activity: Case registration or evidence upload
+
+Expected Output: The system should record the activity with the corresponding user information and date and time.
+
+Actual Output: __________________________
+
+Status: Pass / Fail
+
+TC-11: ROLE-BASED ACCESS CONTROL
+Test Case ID: TC-11
+
+Module: Authentication and Authorization
+
+Objective: To verify that users can access only the modules permitted by their assigned roles.
+
+Precondition: Different user accounts with different roles must exist in the system.
+
+Test Steps:
+
+Log in using a staff account.
+
+Identify a module restricted to that role.
+
+Attempt to access the restricted module.
+
+Observe the system response.
+
+Input Data:
+
+Username: Registered staff account
+
+Role: Police Station Staff or another restricted role
+
+Requested Access: Restricted administrative function
+
+Expected Output: The system should deny access to modules for which the logged-in user does not have permission.
+
+Actual Output: __________________________
+
+Status: Pass / Fail
+
+TC-12: INPUT VALIDATION
+Test Case ID: TC-12
+
+Module: Form Validation
+
+Objective: To verify that the system handles missing mandatory information appropriately.
+
+Precondition: The user must be logged in and have access to the relevant form.
+
+Test Steps:
+
+Open a registration form.
+
+Leave one or more mandatory fields empty.
+
+Click the Submit button.
+
+Observe the validation response.
+
+Input Data:
+
+Case Number: Empty
+
+Case Title: Empty
+
+Description: Empty
+
+Expected Output: The system should prevent incomplete form submission and display appropriate validation messages.
+
+Actual Output: __________________________
+
+Status: Pass / Fail
+
+B.4 TEST EXECUTION SUMMARY
+The following table provides a summary of the test cases designed for the application.
+
+Sl. No.	Test Case ID	Test Case Name	Result
+1	TC-01	Valid Login	To be recorded
+2	TC-02	Invalid Login	To be recorded
+3	TC-03	User Management	To be recorded
+4	TC-04	Case Registration	To be recorded
+5	TC-05	Suspect Registration	To be recorded
+6	TC-06	Evidence Registration	To be recorded
+7	TC-07	Evidence Upload	To be recorded
+8	TC-08	Evidence Retrieval	To be recorded
+9	TC-09	Chain-of-Custody Management	To be recorded
+10	TC-10	Audit Log Management	To be recorded
+11	TC-11	Role-Based Access Control	To be recorded
+12	TC-12	Input Validation	To be recorded
+B.5 CONCLUSION
+The test cases presented in this appendix cover the major functional components of the Digital Crime Evidence Protection Locker System. They are designed to verify the correctness of user authentication, role-based access, case and suspect management, evidence registration, file upload, evidence retrieval, chain-of-custody tracking and audit logging.
+
+The actual test results are recorded after executing the test cases. This testing process helps identify functional errors, validate system operations and evaluate whether the application meets its specified requirements.
+
+Important before submitting
+Keep Appendix B after Appendix A.
+Use the same test case IDs as Chapter 6.
+Replace the blank actual-output fields with your observations.
+Mark Pass or Fail based on execution.
+Add relevant application screenshots after the corresponding test cases if your report has enough space.
+Note: This appendix documents 12 test cases already listed in your report. It does not claim that all 12 have passed.
+
+
+Pasted text(1).txt
+Document
+this kind of prompt for our project
+
+The attached file contains your project's SQLite database schema, not an example prompt. It defines 7 tables: USERS, CASES, SUSPECTS, EVIDENCE, CHAIN_OF_CUSTODY, AUDIT_LOGS, and LOGIN_ATTEMPTS, along with indexes and database triggers. 
+
+Are you asking me to create a similar detailed AI prompt for your Digital Crime Evidence Protection Locker System? If so, what should the prompt generate—your project report, exhibition chart, PPT, diagrams, or complete project documentation? 
+
+
+
+
+
+Continued from
+Digital Evidence System (7)
+
+Pasted text.txt
+Document
+WHAT GMAIL ACCOUNT SHOULD I CREATE TO GET ALTERTS
+For your Digital Crime Evidence Protection Locker System, I recommend creating one separate Gmail account dedicated to sending security alerts.
+
+1. Gmail account to create
+Choose a professional username, for example:
+
+digital.evidencelocker@gmail.com
+crimeevidencesecurity@gmail.com
+evidencelocker.alerts@gmail.com
+These are suggestions; check availability when creating the account.
+
+2. Which email receives the alerts?
+You need two email addresses:
+
+Purpose	Email
+Sender (project Gmail)	Newly created Gmail account
+Recipient (administrator)	Your existing personal Gmail
+For example:
+
+Sender: evidencelocker.alerts@gmail.com
+Recipient: Your personal Gmail address.
+You can also use the same Gmail address for both.
+
+3. Configure Gmail for your project
+Create the Gmail account.
+Enable 2-Step Verification.
+Open Google Account Security settings.
+Generate a 16-character App Password.
+Open your project's .env file in VS Code.
+Enter:
+
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USE_TLS=true
+SMTP_USE_SSL=false
+
+SMTP_USERNAME=evidencelocker.alerts@gmail.com
+SMTP_PASSWORD=your_16_character_app_password
+
+SMTP_SENDER_EMAIL=evidencelocker.alerts@gmail.com
+SMTP_SENDER_NAME=Digital Evidence Locker Security
+
+ADMIN_ALERT_EMAIL=your_personal_gmail@gmail.com
+These variable names match your project's README configuration. 
+
+4. Test the email alert
+Restart your Flask application:
+
+python app.py
+
+Enter an incorrect password three consecutive times.
+
+You should receive an email containing:
+
+Attempted username
+Failed login count
+Date and time
+IP address
+Security alert notification
+Important: Never put your normal Gmail password in .env. Use the App Password, and never upload .env to GitHub.
+
+My recommendation: create a dedicated project Gmail account and use your personal Gmail as the administrator's alert inbox.
+
+After 3 attempts admin account as been locked so how to do
+Your System Administrator account is locked after three incorrect login attempts. You need to recover administrator access before you can unlock other accounts.
+
+Do not delete evidence.db or reset the database. That could erase your cases, users and uploaded evidence records.
+
+Step 1: Create a recovery administrator account
+Open VS Code → Terminal → PowerShell.
+
+Activate your virtual environment:
+
+.\.venv\Scripts\Activate.ps1
+
+Run this command from your project folder:
+
+python init_db.py --create-user --username admin_recovery --password "Recovery@2026Secure" --email "your_email@gmail.com" --full-name "Recovery Administrator" --role "System Administrator"
+
+Replace your_email@gmail.com with your email address.
+
+Your project's README documents this CLI method for creating individual users with assigned roles. 
+Pasted text.txt
+
+Step 2: Log in with the recovery account
+Open your application:
+
+http://127.0.0.1:5000
+
+Enter:
+
+Field
+
+Value
+
+Username
+
+admin_recovery
+
+Password
+
+Recovery@2026Secure
+
+If prompted, change the temporary password.
+
+Step 3: Unlock your original administrator
+Open User Management.
+
+Search for username admin.
+
+Select the locked account.
+
+Click Unlock Account or Reset Lockout.
+
+Save the changes.
+
+Step 4: Test the original account
+Log out of admin_recovery.
+
+Log in using your original administrator credentials with the corrected password.
+
+Important If the command fails, don't experiment with database deletion or manual SQL updates.
+
+Send me the terminal error or upload your init_db.py file. I'll identify the correct recovery procedure for your actual code.
+
+
+
+Continued from
+Digital Evidence System (6)
+
+miniproject_report.docx
+Document
+list out all figures with namr  and tables
+Based on your uploaded Digital Crime Evidence Protection Locker System report, here is the consolidated List of Figures and List of Tables.
+
+I have also incorporated the six diagrams you recently finalized and corrected the figure numbering to avoid duplication.
+
+LIST OF FIGURES
+Figure No.	Figure Name
+Figure 3.2	Use Case Diagram
+Figure 4.1	System Architecture Diagram
+Figure 4.2	Data Flow Diagram – Level 0
+Figure 4.3	Data Flow Diagram – Level 1
+Figure 4.4	Entity Relationship (ER) Diagram
+Figure 4.5	Sequence Diagram
+Figure 4.6	Activity Diagram
+Figure 5.1	Algorithm / Methodology Flow
+Figure 7.1	Login Page
+Figure 7.2	Dashboard Page
+Figure 7.3	User Management Page
+Figure 7.4	Case Management Page
+Figure 7.5	Suspect Management Page
+Figure 7.6	Evidence Management Page
+Figure 7.7	Evidence Retrieval Page
+Figure 7.8	Chain-of-Custody Page
+Figure 7.9	Audit Logs Page
+LIST OF TABLES
+Table No.	Table Name
+Table 3.1	Hardware Requirements
+Table 3.2	Software Requirements
+Table 3.3	Requirements Traceability Matrix (RTM)
+Table 4.1	User Table
+Table 4.2	Cases Table
+Table 4.3	Suspects Table
+Table 4.4	Evidence Table
+Table 4.5	Chain-of-Custody Table
+Table 4.6	Audit Logs Table
+Table 4.7	Database Indexes
+Table 4.8	Modules Description
+Table 4.9	User Interface Screens
+Table 6.1	Test Cases
+Additional Tables for Appendices
+If you include the detailed appendix tables, add:
+
+Table No.	Table Name
+Table A.1	Users Table Structure
+Table A.2	Cases Table Structure
+Table A.3	Suspects Table Structure
+Table A.4	Evidence Table Structure
+Table A.5	Chain-of-Custody Table Structure
+Table A.6	Audit Logs Table Structure
+Table A.7	Database Relationships
+Table B.1	Detailed Test Case Results
+Important corrections before final submission
+Your existing report has inconsistent figure captions around Figures 4.4–4.6. Replace them with the corrected numbering above.
+The existing Figure 4.2 Schema Diagram should be replaced by the DFD Level 0 if you follow the new numbering. The database schema is already represented through Tables 4.1–4.7 and the ER diagram.
+Your current Figure 5.1 is labelled inconsistently. Use Algorithm / Methodology Flow.
+Include Figures 7.1–7.9 only if you insert the corresponding actual application screenshots.
+Fill in the page numbers after final formatting and pagination.
+Recommendation: Keep the List of Figures and List of Tables on separate pages immediately after the Table of Contents.
+
+make list not in table format
+LIST OF FIGURES
+Figure 3.2: Use Case Diagram
+Figure 4.1: System Architecture Diagram
+Figure 4.2: Data Flow Diagram – Level 0
+Figure 4.3: Data Flow Diagram – Level 1
+Figure 4.4: Entity Relationship (ER) Diagram
+Figure 4.5: Sequence Diagram
+Figure 4.6: Activity Diagram
+Figure 5.1: Algorithm / Methodology Flow
+Figure 7.1: Login Page
+Figure 7.2: Dashboard Page
+Figure 7.3: User Management Page
+Figure 7.4: Case Management Page
+Figure 7.5: Suspect Management Page
+Figure 7.6: Evidence Management Page
+Figure 7.7: Evidence Retrieval Page
+Figure 7.8: Chain-of-Custody Page
+Figure 7.9: Audit Logs Page
+LIST OF TABLES
+Table 3.1: Hardware Requirements
+Table 3.2: Software Requirements
+Table 3.3: Requirements Traceability Matrix (RTM)
+Table 4.1: Users Table
+Table 4.2: Cases Table
+Table 4.3: Suspects Table
+Table 4.4: Evidence Table
+Table 4.5: Chain-of-Custody Table
+Table 4.6: Audit Logs Table
+Table 4.7: Database Indexes
+Table 4.8: Modules Description
+Table 4.9: User Interface Screens
+Table 6.1: Test Cases
+APPENDIX TABLES
+Appendix A – Database Schema
+Table A.1: Users Table Structure
+Table A.2: Cases Table Structure
+Table A.3: Suspects Table Structure
+Table A.4: Evidence Table Structure
+Table A.5: Chain-of-Custody Table Structure
+Table A.6: Audit Logs Table Structure
+Table A.7: Database Relationships
+Appendix B – Detailed Test Cases
+Table B.1: Detailed Test Case Results
+Note: Include only figures and tables that actually appear in your final report. Add their page numbers after completing the report formatting.
+
+ABSTRACT WITH IN 250 WORDS
+Here is a concise, report-ready abstract within the 250-word limit.
+
+Digital evidence plays an important role in modern criminal investigations. However, managing evidence through manual documentation and separate storage locations can lead to misplaced records, delays in retrieval and difficulties in tracking evidence movement. The Digital Crime Evidence Protection Locker System is a web-based application designed to provide a centralized platform for managing digital evidence and related investigation records.
+
+The system focuses on maintaining crime records, suspect information and digital evidence in an organized manner. It includes modules for user authentication, role-based access control, case management, suspect management, evidence registration, file upload, evidence retrieval, chain-of-custody tracking and audit logging. Different user roles, including System Administrator, Police Station Staff, Evidence Room Staff and Investigation Staff, are assigned access according to their responsibilities.
+
+The application uses Python Flask for backend development, SQLite for database management, and HTML, CSS, JavaScript and Bootstrap for the user interface. Evidence files are stored in a designated server directory, while their related details are maintained in the database.
+
+The proposed system aims to reduce manual documentation, improve evidence organization, simplify information retrieval and maintain records of evidence handling activities. It provides a structured approach to digital evidence management and offers scope for future enhancements such as encryption, QR-code-based tracking and cloud storage.
+
+Word count: Approximately 190 words.
+
+
+
+Continued from
+Digital Evidence System (5)
+CONCLUSION
+
+
+Conclusion work should not be a chapter.
+
+
+First paragraph should conclude your project (be brief, crisp and specific).
+
+
+Conclusion should brief ( birds eye view ) of what made you undertake the project  , what has been achieved. Give a brief summary of the procedures adapted .
+
+CONCLUSION
+The Digital Crime Evidence Protection Locker System provides a centralized platform for organizing and managing digital evidence related to criminal investigations. The project was undertaken to address difficulties in manual documentation, evidence storage, retrieval and tracking.
+
+The system was developed by following requirement analysis, system design, database design, implementation and testing procedures. It includes modules for user authentication, role-based access control, case management, suspect management, evidence registration, file storage, evidence retrieval and chain-of-custody tracking. SQLite is used to maintain records, while uploaded evidence files are stored separately. The project demonstrates an organized approach to digital evidence management, improving record accessibility, traceability and accountability. It also provides a foundation for future enhancements in evidence security and management.
+
+Include all the references and sources which helped you in the execution of the project work
+REFERENCES
+The following references and sources were used for understanding the project domain, designing the system and selecting the development technologies.
+
+A. Research Papers
+Mtonga, L. Z., and Mupeta, M. (2026). Design and Development of a Web-Based Digital Evidence Management System for Cybercrime Investigations.
+
+Sharma, P., and Khan, M. W. (2025). A Review of Digital Forensics Techniques and Emerging Trends. DOI: 10.1109/IC3ECSBHI63591.2025.10990354.
+
+Onyeashie, B. et al. (2025). Secure Evidence Management Through TDAG-Based Digital Twin Architecture: A Smart Locker System for Tamper-Evident Chain of Custody. DOI: 10.1109/ICCWorkshops67674.2025.11162354.
+
+Patil, H., Meshram, A., Ranshinge, M., Gavit, V., and Nashipudimath, M. (2024). Evidence Protection System Using Blockchain Technology.
+
+Sudhakar, M. et al. (2023). Block Chain Based Evidence Management System.
+
+Note: Verify the complete author names, publication details, volume, issue and page numbers from the original papers before final submission.
+
+B. Technical Documentation and Online Sources
+Python Software Foundation. Python Documentation. Python Documentation
+
+Pallets Projects. Flask Documentation. Flask Documentation
+
+SQLite. SQLite Documentation. SQLite Documentation
+
+Bootstrap. Bootstrap Documentation. Bootstrap Documentation
+
+MDN Web Docs. HTML, CSS and JavaScript Documentation. MDN Web Docs
+
+OWASP Foundation. OWASP Cheat Sheet Series. OWASP Cheat Sheet Series
+
+Important
+Include only sources you actually consulted. Also add any textbooks, tutorials, tools or documentation you used during development. Use a consistent referencing style throughout the report.
+
+APPENDIX
+
+
+Supplements details of the above sections in detail (for eg., ALL the design details, Pseudo code/Source code in detail, ALL the test cases along with the result etc.).
+
+APPENDIX
+The appendix provides supplementary information that supports the main sections of the project report. It contains detailed technical information, design documents, pseudocode, database structures, source code and testing records.
+
+For the Digital Crime Evidence Protection Locker System, organize the appendices as follows:
+
+Appendix	Title	Contents
+Appendix A	Database Schema	Detailed database tables, attributes, primary keys, foreign keys and relationships.
+Appendix B	Detailed Test Cases	Complete test cases, test inputs, expected outputs, actual outputs and Pass/Fail results.
+Appendix C	Source Code	Important source code files, functions and implementation details of the application.
+Appendix D	Pseudocode	Detailed pseudocode for authentication, case management, suspect management, evidence upload and retrieval.
+Appendix E	System Design Diagrams	System architecture, use-case diagram, ER diagram, DFD, sequence diagram and activity diagram.
+Note: Include relevant implementation details and actual test results. Avoid repeating the same explanations already covered in the main chapters.
+
+
+
+

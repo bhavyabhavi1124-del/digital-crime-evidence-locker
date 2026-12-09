@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Store Evidence {{ evidence.evidence_code }} | Digital Crime Evidence Locker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h1 class="h5 fw-bold mb-0">Assign Storage &amp; Locker: <code>{{ evidence.evidence_code }}</code></h1>
+        <a href="{{ url_for('custody.custody_history', evidence_id=evidence.id) }}" class="btn btn-outline-secondary btn-sm">Back</a>
+      </div>
+      <div class="card-body p-4">
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.storage_location.label(class="form-label fw-semibold") }}
+            {{ form.storage_location(class="form-control", placeholder="e.g., Vault Room B, Rack 3") }}
+            {% for err in form.storage_location.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ form.locker_reference.label(class="form-label fw-semibold") }}
+            {{ form.locker_reference(class="form-control", placeholder="e.g., LOCKER-B14") }}
+            {% for err in form.locker_reference.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-4">
+            {{ form.notes.label(class="form-label fw-semibold") }}
+            {{ form.notes(class="form-control", rows="3", placeholder="Seal number and storage remarks") }}
+            {% for err in form.notes.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="d-flex justify-content-end gap-2">
+            <a href="{{ url_for('custody.custody_history', evidence_id=evidence.id) }}" class="btn btn-outline-secondary">Cancel</a>
+            {{ form.submit(class="btn btn-success") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

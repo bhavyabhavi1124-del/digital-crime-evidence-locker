@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Pending Evidence Receipts | Digital Crime Evidence Locker{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Pending Evidence Room Actions</h1>
+    <p class="text-muted mb-0">Registered evidence awaiting receipt or locker storage assignment.</p>
+  </div>
+  <a href="{{ url_for('custody.custody_overview') }}" class="btn btn-outline-secondary btn-sm">Custody Overview</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white fw-bold">Registered Evidence Awaiting Receipt ({{ pending_items|length }})</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Evidence Code</th>
+          <th>Title</th>
+          <th>Case</th>
+          <th>Registered By</th>
+          <th>Uploaded (UTC)</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in pending_items %}
+        <tr>
+          <td><code>{{ item.evidence_code }}</code></td>
+          <td>{{ item.evidence_title }}</td>
+          <td><code>{{ item.case.case_number }}</code></td>
+          <td class="small"><code>{{ item.uploaded_by_username_snapshot }}</code></td>
+          <td class="small text-muted">{{ item.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('custody.custody_history', evidence_id=item.id) }}" class="btn btn-outline-secondary btn-sm">Inspect</a>
+            <a href="{{ url_for('custody.custody_receive', evidence_id=item.id) }}" class="btn btn-primary btn-sm">Receive</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-3">No evidence awaiting receipt.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white fw-bold">Received / Returned Evidence Awaiting Storage ({{ awaiting_storage_items|length }})</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Evidence Code</th>
+          <th>Title</th>
+          <th>Status</th>
+          <th>Current Custodian</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in awaiting_storage_items %}
+        <tr>
+          <td><code>{{ item.evidence_code }}</code></td>
+          <td>{{ item.evidence_title }}</td>
+          <td><span class="badge bg-info text-dark">{{ item.custody_status_label }}</span></td>
+          <td class="small">{{ item.current_custodian.full_name if item.current_custodian else '-' }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('custody.custody_storage', evidence_id=item.id) }}" class="btn btn-success btn-sm">Assign Storage</a>
+            <a href="{{ url_for('custody.custody_transfer', evidence_id=item.id) }}" class="btn btn-outline-primary btn-sm">Transfer</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-3">No items awaiting locker storage.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

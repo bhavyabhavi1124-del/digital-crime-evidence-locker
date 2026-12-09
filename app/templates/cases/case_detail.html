@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Case {{ case.case_number }} | Digital Crime Evidence Locker{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h1 class="h3 fw-bold mb-0"><code>{{ case.case_number }}</code> &mdash; {{ case.title }}</h1>
+      <span class="badge {% if case.status == 'OPEN' %}bg-primary{% elif case.status == 'UNDER_INVESTIGATION' %}bg-info text-dark{% elif case.status == 'CLOSED' %}bg-success{% else %}bg-secondary{% endif %}">
+        {{ case.status_label }}
+      </span>
+    </div>
+    <p class="text-muted small mb-0">
+      Registered {{ case.created_at.strftime('%Y-%m-%d %H:%M UTC') }} by {{ case.created_by.full_name }}
+      &bull; Last updated {{ case.updated_at.strftime('%Y-%m-%d %H:%M UTC') }}
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('cases.cases_list') }}" class="btn btn-outline-secondary btn-sm">All Cases</a>
+    {% if current_user.role in ('admin', 'police_staff', 'investigator') %}
+    <form method="post" action="{{ url_for('reports.reports_export') }}" class="m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="report_type" value="case_summary">
+      <input type="hidden" name="export_format" value="pdf">
+      <input type="hidden" name="case_number" value="{{ case.case_number }}">
+      <button type="submit" class="btn btn-outline-dark btn-sm">Export Case PDF</button>
+    </form>
+    {% endif %}
+    {% if current_user.role == 'police_staff' and case.status != 'ARCHIVED' %}
+      <a href="{{ url_for('cases.cases_edit', case_id=case.id) }}" class="btn btn-outline-primary btn-sm">Edit Case</a>
+      <a href="{{ url_for('suspects.suspects_create', case_id=case.id) }}" class="btn btn-primary btn-sm">+ Add Suspect</a>
+      <a href="{{ url_for('evidence.evidence_register', case_id=case.id) }}" class="btn btn-success btn-sm">+ Register Evidence</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-bold">Case Details</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Crime Category</dt>
+          <dd class="col-sm-8">{{ case.crime_type }}</dd>
+          <dt class="col-sm-4">Priority</dt>
+          <dd class="col-sm-8">{{ case.priority }}</dd>
+          <dt class="col-sm-4">Incident Date &amp; Time</dt>
+          <dd class="col-sm-8">{{ case.incident_date.strftime('%Y-%m-%d %H:%M') }}</dd>
+          <dt class="col-sm-4">Incident Location</dt>
+          <dd class="col-sm-8">{{ case.location }}</dd>
+          <dt class="col-sm-4">Police Station</dt>
+          <dd class="col-sm-8">{{ case.police_station }}</dd>
+          <dt class="col-sm-4">Description</dt>
+          <dd class="col-sm-8">{{ case.description }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white fw-bold">Assigned Investigator</div>
+      <div class="card-body">
+        {% if case.assigned_investigator %}
+          <p class="mb-1 fw-semibold">{{ case.assigned_investigator.full_name }}</p>
+          <p class="small text-muted mb-3">
+            <code>{{ case.assigned_investigator.username }}</code> &bull;
+            Badge: <code>{{ case.assigned_investigator.badge_or_staff_id }}</code>
+          </p>
+        {% else %}
+          <p class="text-muted small mb-3">No investigator currently assigned.</p>
+        {% endif %}
+
+        {% if current_user.role == 'police_staff' and case.status != 'ARCHIVED' %}
+        <form method="post" action="{{ url_for('cases.cases_assign', case_id=case.id) }}" onsubmit="return confirm('Confirm investigator assignment update for this case?');">
+          {{ assign_form.hidden_tag() }}
+          <div class="mb-2">
+            {{ assign_form.investigator_id(class="form-select form-select-sm") }}
+          </div>
+          <button type="submit" class="btn btn-outline-primary btn-sm w-100">Update Assignment</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if current_user.role == 'police_staff' and allowed_next_statuses %}
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Case Status Workflow</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('cases.cases_change_status', case_id=case.id) }}" onsubmit="return confirm('Confirm case status transition? Archiving is permanent.');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-2">
+            <select name="status" class="form-select form-select-sm">
+              {% for choice in status_form.status.choices %}
+                <option value="{{ choice.value }}">{{ choice.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Update Status</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-bold">Associated Suspects ({{ suspects|length }})</span>
+    {% if current_user.role == 'police_staff' and case.status != 'ARCHIVED' %}
+      <a href="{{ url_for('suspects.suspects_create', case_id=case.id) }}" class="btn btn-outline-primary btn-sm">+ Register Suspect</a>
+    {% endif %}
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Suspect ID</th>
+          <th>Name / Alias</th>
+          <th>Status</th>
+          <th>Reference ID</th>
+          <th>Registered</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in suspects %}
+        <tr>
+          <td><code>{{ s.suspect_code }}</code></td>
+          <td>
+            <div class="fw-semibold">{{ s.full_name }}</div>
+            {% if s.alias %}<div class="small text-muted">Alias: {{ s.alias }}</div>{% endif %}
+          </td>
+          <td><span class="badge bg-secondary">{{ s.status_label }}</span></td>
+          <td class="small">{{ s.national_id_or_ref or '-' }}</td>
+          <td class="small text-muted">{{ s.created_at.strftime('%Y-%m-%d') }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('suspects.suspects_detail', suspect_id=s.id) }}" class="btn btn-outline-primary btn-sm">View</a>
+            {% if current_user.role == 'police_staff' and case.status != 'ARCHIVED' %}
+              <a href="{{ url_for('suspects.suspects_edit', suspect_id=s.id) }}" class="btn btn-outline-secondary btn-sm">Edit</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-3">No suspects linked to this case yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card shadow-sm mt-4">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-bold">Digital Evidence ({{ evidence_items|length }})</span>
+    {% if current_user.role == 'police_staff' and case.status != 'ARCHIVED' %}
+      <a href="{{ url_for('evidence.evidence_register', case_id=case.id) }}" class="btn btn-outline-success btn-sm">+ Register Evidence</a>
+    {% endif %}
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Evidence Code</th>
+          <th>Title</th>
+          <th>Type</th>
+          <th>Integrity</th>
+          <th>Custody</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in evidence_items %}
+        <tr>
+          <td><code>{{ ev.evidence_code }}</code></td>
+          <td>
+            <a href="{{ url_for('evidence.evidence_detail', evidence_id=ev.id) }}" class="fw-semibold text-decoration-none">{{ ev.evidence_title }}</a>
+            <div class="small text-muted">{{ ev.original_filename }}</div>
+          </td>
+          <td class="small">{{ ev.evidence_type_label }}</td>
+          <td><span class="badge {% if ev.integrity_status == 'VERIFIED' %}bg-success{% else %}bg-danger{% endif %}">{{ ev.integrity_status }}</span></td>
+          <td><span class="badge bg-primary">{{ ev.custody_status_label }}</span></td>
+          <td class="text-end">
+            <a href="{{ url_for('evidence.evidence_detail', evidence_id=ev.id) }}" class="btn btn-outline-primary btn-sm">View</a>
+            <a href="{{ url_for('evidence.evidence_download', evidence_id=ev.id) }}" class="btn btn-outline-success btn-sm">Download</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-3">No digital evidence registered for this case yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

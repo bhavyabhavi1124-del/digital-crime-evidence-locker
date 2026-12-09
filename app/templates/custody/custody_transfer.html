@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Transfer Evidence {{ evidence.evidence_code }} | Digital Crime Evidence Locker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h1 class="h5 fw-bold mb-0">Transfer Custody: <code>{{ evidence.evidence_code }}</code></h1>
+        <a href="{{ url_for('custody.custody_history', evidence_id=evidence.id) }}" class="btn btn-outline-secondary btn-sm">Back</a>
+      </div>
+      <div class="card-body p-4">
+        <p class="small text-muted">
+          <strong>Current Custodian:</strong>
+          {{ evidence.current_custodian.full_name if evidence.current_custodian else '-' }}
+        </p>
+        <form method="post" novalidate onsubmit="return confirm('Confirm custody transfer to the selected recipient?');">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.to_user_id.label(class="form-label fw-semibold") }}
+            {{ form.to_user_id(class="form-select") }}
+            {% for err in form.to_user_id.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ form.from_location.label(class="form-label fw-semibold") }}
+            {{ form.from_location(class="form-control") }}
+          </div>
+          <div class="mb-3">
+            {{ form.to_location.label(class="form-label fw-semibold") }}
+            {{ form.to_location(class="form-control", placeholder="e.g., Forensics Lab 2") }}
+            {% for err in form.to_location.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-4">
+            {{ form.notes.label(class="form-label fw-semibold") }}
+            {{ form.notes(class="form-control", rows="3") }}
+            {% for err in form.notes.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="d-flex justify-content-end gap-2">
+            <a href="{{ url_for('custody.custody_history', evidence_id=evidence.id) }}" class="btn btn-outline-secondary">Cancel</a>
+            {{ form.submit(class="btn btn-primary") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

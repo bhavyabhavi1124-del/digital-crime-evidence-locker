@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}SMTP Alert Status | Digital Crime Evidence Locker{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">SMTP Email Notification Status</h1>
+    <p class="text-muted mb-0">Inspect environment-configured SMTP status and verify delivery safely.</p>
+  </div>
+  <a href="{{ url_for('audit.security_overview') }}" class="btn btn-outline-secondary btn-sm">Back to Security Overview</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Current Configuration (Credentials Redacted)</div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-sm-5">Notifications Enabled</dt>
+          <dd class="col-sm-7">
+            {% if smtp_status.smtp_enabled %}
+              <span class="badge bg-success">Enabled</span>
+            {% else %}
+              <span class="badge bg-secondary">Disabled</span>
+            {% endif %}
+          </dd>
+          <dt class="col-sm-5">Configuration Complete</dt>
+          <dd class="col-sm-7">
+            {% if smtp_status.smtp_configured %}
+              <span class="badge bg-success">Configured</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Incomplete</span>
+            {% endif %}
+          </dd>
+          <dt class="col-sm-5">SMTP Host / Port</dt>
+          <dd class="col-sm-7"><code>{{ smtp_status.smtp_host }}:{{ smtp_status.smtp_port }}</code></dd>
+          <dt class="col-sm-5">Transport Security</dt>
+          <dd class="col-sm-7">
+            TLS: <strong>{{ smtp_status.smtp_use_tls }}</strong> &bull; SSL: <strong>{{ smtp_status.smtp_use_ssl }}</strong>
+          </dd>
+          <dt class="col-sm-5">Default Sender</dt>
+          <dd class="col-sm-7"><code>{{ smtp_status.sender_email }}</code></dd>
+          <dt class="col-sm-5">Security Alert Recipient</dt>
+          <dd class="col-sm-7"><code>{{ smtp_status.recipient_email }}</code></dd>
+          <dt class="col-sm-5">SMTP Credentials</dt>
+          <dd class="col-sm-7">
+            Username set: <strong>{{ smtp_status.has_username }}</strong> &bull;
+            Password set: <strong>{{ smtp_status.has_password }}</strong>
+            {% if smtp_status.has_password %}<span class="text-muted">(hidden)</span>{% endif %}
+          </dd>
+          <dt class="col-sm-5">Alert Throttle Window</dt>
+          <dd class="col-sm-7">{{ smtp_status.throttle_seconds }} seconds</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Send Test Security Alert</div>
+      <div class="card-body">
+        <p class="small text-muted">
+          Dispatches a test notification to the configured <code>SECURITY_ALERT_RECIPIENT</code>.
+          Both successful and failed test attempts are logged in the audit trail.
+        </p>
+        <form method="post" action="{{ url_for('audit.smtp_test') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary w-100">Send Test Alert Email</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

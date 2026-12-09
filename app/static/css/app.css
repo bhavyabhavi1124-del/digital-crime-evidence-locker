@@ -1,0 +1,45 @@
+:root {
+  --locker-navy: #0f1e36;
+  --locker-slate: #1d3557;
+  --locker-accent: #2b6cb0;
+  --locker-bg: #f4f6f9;
+}
+
+body {
+  background-color: var(--locker-bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.navbar-locker {
+  background: linear-gradient(90deg, var(--locker-navy) 0%, var(--locker-slate) 100%);
+}
+
+.auth-wrapper {
+  min-height: calc(100vh - 120px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-card {
+  max-width: 440px;
+  width: 100%;
+  border: none;
+  border-top: 4px solid var(--locker-accent);
+  box-shadow: 0 0.75rem 2rem rgba(15, 30, 54, 0.12);
+}
+
+.brand-emblem {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background-color: var(--locker-navy);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}

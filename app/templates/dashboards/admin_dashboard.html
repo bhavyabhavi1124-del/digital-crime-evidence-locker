@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}System Administrator Dashboard | Digital Crime Evidence Locker{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">System Administrator Dashboard</h1>
+    <p class="text-muted mb-0">
+      Signed in as <strong>{{ current_user.full_name }}</strong>
+      (<code>{{ current_user.username }}</code> &bull; Badge/ID: <code>{{ current_user.badge_or_staff_id }}</code>)
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('admin.users_create') }}" class="btn btn-primary btn-sm">
+      + Create User
+    </a>
+    <a href="{{ url_for('admin.users_list') }}" class="btn btn-outline-primary btn-sm">
+      Manage Users
+    </a>
+    <a href="{{ url_for('audit.security_overview') }}" class="btn btn-outline-dark btn-sm">
+      Security Overview
+    </a>
+    <a href="{{ url_for('audit.audit_logs') }}" class="btn btn-outline-secondary btn-sm">
+      Audit Logs
+    </a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Total Users</div>
+        <div class="display-6 fw-bold mt-1">{{ summary.total_users }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Active Accounts</div>
+        <div class="display-6 fw-bold text-success mt-1">{{ summary.active_users }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Inactive Accounts</div>
+        <div class="display-6 fw-bold text-secondary mt-1">{{ summary.inactive_users }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Locked Accounts</div>
+        <div class="display-6 fw-bold text-danger mt-1">{{ summary.locked_users }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Total Cases</div>
+        <div class="h2 fw-bold mt-1 mb-0">{{ case_metrics.total_cases }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Open Cases</div>
+        <div class="h2 fw-bold text-primary mt-1 mb-0">{{ case_metrics.open_cases }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Under Investigation</div>
+        <div class="h2 fw-bold text-info mt-1 mb-0">{{ case_metrics.under_investigation_cases }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Closed Cases</div>
+        <div class="h2 fw-bold text-success mt-1 mb-0">{{ case_metrics.closed_cases }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Total Suspects</div>
+        <div class="h2 fw-bold text-dark mt-1 mb-0">{{ case_metrics.total_suspects }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Digital Evidence</div>
+        <div class="h2 fw-bold text-primary mt-1 mb-0">{{ evidence_metrics.total_evidence }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Integrity Alerts</div>
+        <div class="h2 fw-bold {% if evidence_metrics.integrity_alerts > 0 %}text-danger{% else %}text-success{% endif %} mt-1 mb-0">{{ evidence_metrics.integrity_alerts }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-bold">Accounts by Role</div>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+          {% for role_key, label in role_labels.items() %}
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <span>{{ label }}</span>
+            <span class="badge bg-primary rounded-pill">{{ summary.role_counts.get(role_key, 0) }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Recent Audit Events</span>
+        <span class="badge bg-light text-dark border">Latest {{ summary.recent_audits|length }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Time (UTC)</th>
+              <th>Actor</th>
+              <th>Action</th>
+              <th>Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in summary.recent_audits %}
+            <tr>
+              <td class="small text-muted">{{ entry.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              <td class="small"><code>{{ entry.username_snapshot or '-' }}</code></td>
+              <td class="small">{{ entry.action }}</td>
+              <td>
+                {% if entry.outcome == 'SUCCESS' %}
+                  <span class="badge bg-success">SUCCESS</span>
+                {% elif entry.outcome == 'DENIED' %}
+                  <span class="badge bg-danger">DENIED</span>
+                {% else %}
+                  <span class="badge bg-warning text-dark">{{ entry.outcome }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="text-center text-muted py-3">No audit events recorded yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

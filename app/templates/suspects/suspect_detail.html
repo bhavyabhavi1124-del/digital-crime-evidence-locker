@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Suspect {{ suspect.suspect_code }} | Digital Crime Evidence Locker{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1"><code>{{ suspect.suspect_code }}</code> &mdash; {{ suspect.full_name }}</h1>
+    <p class="text-muted small mb-0">
+      Associated Case:
+      <a href="{{ url_for('cases.cases_detail', case_id=suspect.case.id) }}" class="text-decoration-none">
+        <code>{{ suspect.case.case_number }}</code> ({{ suspect.case.title }})
+      </a>
+      &bull; Registered {{ suspect.created_at.strftime('%Y-%m-%d %H:%M UTC') }}
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('suspects.suspects_list') }}" class="btn btn-outline-secondary btn-sm">All Suspects</a>
+    {% if current_user.role == 'police_staff' and suspect.case.status != 'ARCHIVED' %}
+      <a href="{{ url_for('suspects.suspects_edit', suspect_id=suspect.id) }}" class="btn btn-primary btn-sm">Edit Suspect</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-bold">Suspect Profile</span>
+    <div>
+      <span class="badge bg-secondary">{{ suspect.status_label }}</span>
+      {% if suspect.is_archived %}<span class="badge bg-dark">Archived</span>{% endif %}
+    </div>
+  </div>
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Alias</dt>
+      <dd class="col-sm-9">{{ suspect.alias or '-' }}</dd>
+      <dt class="col-sm-3">Date of Birth</dt>
+      <dd class="col-sm-9">{{ suspect.date_of_birth.strftime('%Y-%m-%d') if suspect.date_of_birth else '-' }}</dd>
+      <dt class="col-sm-3">Gender</dt>
+      <dd class="col-sm-9">{{ suspect.gender or '-' }}</dd>
+      <dt class="col-sm-3">Identification / Ref</dt>
+      <dd class="col-sm-9">{{ suspect.national_id_or_ref or '-' }}</dd>
+      <dt class="col-sm-3">Contact Info</dt>
+      <dd class="col-sm-9">
+        {% if show_sensitive %}
+          {{ suspect.contact_info or '-' }}
+        {% else %}
+          <span class="text-muted fst-italic">Restricted for your role</span>
+        {% endif %}
+      </dd>
+      <dt class="col-sm-3">Address</dt>
+      <dd class="col-sm-9">
+        {% if show_sensitive %}
+          {{ suspect.address or '-' }}
+        {% else %}
+          <span class="text-muted fst-italic">Restricted for your role</span>
+        {% endif %}
+      </dd>
+      <dt class="col-sm-3">Description</dt>
+      <dd class="col-sm-9">{{ suspect.description }}</dd>
+      <dt class="col-sm-3">Notes</dt>
+      <dd class="col-sm-9">{{ suspect.notes or '-' }}</dd>
+      <dt class="col-sm-3">Recorded By</dt>
+      <dd class="col-sm-9">{{ suspect.recorded_by.full_name }}</dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}

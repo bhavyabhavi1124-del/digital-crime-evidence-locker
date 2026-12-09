@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Security Overview | Digital Crime Evidence Locker{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Security Overview Dashboard</h1>
+    <p class="text-muted mb-0">
+      Live security posture across the last 24 hours, last 7 days, and active lockouts.
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('audit.audit_logs') }}" class="btn btn-primary btn-sm">Audit Log Viewer</a>
+    <a href="{{ url_for('audit.login_attempts') }}" class="btn btn-outline-primary btn-sm">Login Attempts</a>
+    <a href="{{ url_for('audit.smtp_status') }}" class="btn btn-outline-secondary btn-sm">SMTP Alerts</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Audit Events (Total)</div>
+        <div class="h2 fw-bold mt-1 mb-0">{{ metrics.total_audit_events }}</div>
+        <div class="small text-muted mt-1">24h: {{ metrics.audit_events_24h }} &bull; 7d: {{ metrics.audit_events_7d }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Failed Logins</div>
+        <div class="h2 fw-bold text-danger mt-1 mb-0">{{ metrics.failed_logins_24h }} <span class="fs-6 fw-normal text-muted">(24h)</span></div>
+        <div class="small text-muted mt-1">Last 7d: {{ metrics.failed_logins_7d }} &bull; OK 24h: {{ metrics.successful_logins_24h }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Locked Accounts</div>
+        <div class="h2 fw-bold {% if metrics.locked_accounts_count > 0 %}text-danger{% else %}text-success{% endif %} mt-1 mb-0">
+          {{ metrics.locked_accounts_count }}
+        </div>
+        <div class="small text-muted mt-1">Currently active lockouts</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Unauthorized Access</div>
+        <div class="h2 fw-bold text-warning mt-1 mb-0">{{ metrics.unauthorized_24h }} <span class="fs-6 fw-normal text-muted">(24h)</span></div>
+        <div class="small text-muted mt-1">Last 7d: {{ metrics.unauthorized_7d }} &bull; Integrity 7d: {{ metrics.integrity_failures_7d }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Evidence Integrity Failures</div>
+        <div class="h4 fw-bold {% if metrics.integrity_failures_7d > 0 %}text-danger{% else %}text-success{% endif %} mt-1">
+          24h: {{ metrics.integrity_failures_24h }} &bull; 7d: {{ metrics.integrity_failures_7d }}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted text-uppercase fw-semibold">Report Exports</div>
+        <div class="h4 fw-bold text-primary mt-1">
+          24h: {{ metrics.report_exports_24h }} &bull; 7d: {{ metrics.report_exports_7d }}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <div class="small text-muted text-uppercase fw-semibold">SMTP Email Alerts</div>
+          <div class="mt-1">
+            {% if smtp_status.smtp_enabled and smtp_status.smtp_configured %}
+              <span class="badge bg-success">Enabled &amp; Configured</span>
+            {% elif smtp_status.smtp_enabled %}
+              <span class="badge bg-warning text-dark">Enabled (Incomplete Config)</span>
+            {% else %}
+              <span class="badge bg-secondary">Disabled</span>
+            {% endif %}
+          </div>
+        </div>
+        <a href="{{ url_for('audit.smtp_status') }}" class="btn btn-outline-primary btn-sm">Verify SMTP</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-bold">Recent Unauthorized Access Attempts (403)</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0 align-middle">
+          <thead class="table-light">
+            <tr><th>Time (UTC)</th><th>User</th><th>Target</th></tr>
+          </thead>
+          <tbody>
+            {% for e in metrics.recent_unauthorized %}
+            <tr>
+              <td class="small text-muted">{{ e.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              <td class="small"><code>{{ e.username_snapshot or '-' }}</code></td>
+              <td class="small">{{ e.target_type }}:{{ e.target_id }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-3">No unauthorized attempts recorded.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-bold">Recent Account Changes (Last 7 Days)</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0 align-middle">
+          <thead class="table-light">
+            <tr><th>Time (UTC)</th><th>Actor</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            {% for e in metrics.recent_account_changes %}
+            <tr>
+              <td class="small text-muted">{{ e.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              <td class="small"><code>{{ e.username_snapshot or '-' }}</code></td>
+              <td class="small">{{ e.action }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-3">No account lifecycle changes in the last 7 days.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-bold">Recent Evidence Integrity Failures</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0 align-middle">
+          <thead class="table-light">
+            <tr><th>Time (UTC)</th><th>Actor</th><th>Details</th></tr>
+          </thead>
+          <tbody>
+            {% for e in metrics.recent_integrity_failures %}
+            <tr>
+              <td class="small text-muted">{{ e.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              <td class="small"><code>{{ e.username_snapshot or '-' }}</code></td>
+              <td class="small">{{ e.details }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-3">No integrity failures recorded.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-bold">Recent Report Exports</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0 align-middle">
+          <thead class="table-light">
+            <tr><th>Time (UTC)</th><th>User</th><th>Details</th></tr>
+          </thead>
+          <tbody>
+            {% for e in metrics.recent_report_exports %}
+            <tr>
+              <td class="small text-muted">{{ e.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+              <td class="small"><code>{{ e.username_snapshot or '-' }}</code></td>
+              <td class="small">{{ e.details }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-3">No report exports recorded.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

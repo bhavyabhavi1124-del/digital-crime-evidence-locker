@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Reports &amp; Exports | Digital Crime Evidence Locker{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Evidence Reports &amp; Exports</h1>
+    <p class="text-muted mb-0">
+      Generate role-authorized PDF and CSV reports directly from live database records.
+    </p>
+  </div>
+  <span class="badge bg-primary fs-6">{{ current_user.role_label }}</span>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Configure &amp; Export Report</div>
+      <div class="card-body p-4">
+        <form method="post" action="{{ url_for('reports.reports_export') }}" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ form.report_type.label(class="form-label fw-semibold") }}
+              {{ form.report_type(class="form-select") }}
+              {% for err in form.report_type.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.export_format.label(class="form-label fw-semibold") }}
+              {{ form.export_format(class="form-select") }}
+              {% for err in form.export_format.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+
+            <div class="col-md-6">
+              {{ form.case_number.label(class="form-label fw-semibold") }}
+              {{ form.case_number(class="form-control", list="accessibleCaseNumbers", placeholder="Optional exact case number") }}
+              <datalist id="accessibleCaseNumbers">
+                {% for c in accessible_cases %}
+                  <option value="{{ c.case_number }}">{{ c.title }}</option>
+                {% endfor %}
+              </datalist>
+            </div>
+            <div class="col-md-6">
+              {{ form.evidence_code.label(class="form-label fw-semibold") }}
+              {{ form.evidence_code(class="form-control", list="accessibleEvidenceCodes", placeholder="Optional exact evidence code") }}
+              <datalist id="accessibleEvidenceCodes">
+                {% for ev in accessible_evidence %}
+                  <option value="{{ ev.evidence_code }}">{{ ev.evidence_title }}</option>
+                {% endfor %}
+              </datalist>
+            </div>
+
+            <div class="col-md-4">
+              {{ form.case_status.label(class="form-label fw-semibold") }}
+              {{ form.case_status(class="form-select") }}
+            </div>
+            <div class="col-md-4">
+              {{ form.evidence_type.label(class="form-label fw-semibold") }}
+              {{ form.evidence_type(class="form-select") }}
+            </div>
+            <div class="col-md-4">
+              {{ form.custody_status.label(class="form-label fw-semibold") }}
+              {{ form.custody_status(class="form-select") }}
+            </div>
+
+            <div class="col-md-4">
+              {{ form.investigator_id.label(class="form-label fw-semibold") }}
+              {{ form.investigator_id(class="form-select") }}
+            </div>
+            <div class="col-md-4">
+              {{ form.date_from.label(class="form-label fw-semibold") }}
+              {{ form.date_from(class="form-control", type="date") }}
+              {% for err in form.date_from.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+              {{ form.date_to.label(class="form-label fw-semibold") }}
+              {{ form.date_to(class="form-control", type="date") }}
+              {% for err in form.date_to.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="submit" name="export_format" value="csv" class="btn btn-outline-success">
+              Export CSV
+            </button>
+            <button type="submit" name="export_format" value="pdf" class="btn btn-primary">
+              Export PDF
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-bold">Permitted Reports for Your Role</div>
+      <div class="card-body">
+        <ul class="list-group list-group-flush small">
+          {% for rt in allowed_report_types %}
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <span>{{ report_type_labels[rt] }}</span>
+            <span class="badge bg-success">Authorized</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <hr>
+        <p class="small text-muted mb-0">
+          All exports are generated in memory, sanitized against CSV formula injection,
+          scoped strictly to records authorized for your role, and recorded in the audit trail.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

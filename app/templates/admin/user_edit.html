@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Edit User | Digital Crime Evidence Locker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="h5 fw-bold mb-0">Edit User: <code>{{ target_user.username }}</code></h1>
+          {% if target_user.is_locked(now_utc) %}
+            <span class="badge bg-danger mt-1">Temporarily Locked</span>
+          {% endif %}
+        </div>
+        <a href="{{ url_for('admin.users_list') }}" class="btn btn-outline-secondary btn-sm">Back to Users</a>
+      </div>
+      <div class="card-body p-4">
+        <form method="post" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Username (Immutable)</label>
+              <input type="text" class="form-control" value="{{ target_user.username }}" disabled>
+            </div>
+            <div class="col-md-6">
+              {{ form.badge_or_staff_id.label(class="form-label fw-semibold") }}
+              {{ form.badge_or_staff_id(class="form-control") }}
+              {% for err in form.badge_or_staff_id.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.full_name.label(class="form-label fw-semibold") }}
+              {{ form.full_name(class="form-control") }}
+              {% for err in form.full_name.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.email.label(class="form-label fw-semibold") }}
+              {{ form.email(class="form-control") }}
+              {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.role.label(class="form-label fw-semibold") }}
+              {{ form.role(class="form-select") }}
+              {% for err in form.role.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+              <div class="form-check mb-2">
+                {{ form.is_active(class="form-check-input") }}
+                {{ form.is_active.label(class="form-check-label fw-semibold") }}
+              </div>
+            </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-4">
+            <a href="{{ url_for('admin.users_reset_password', user_id=target_user.id) }}" class="btn btn-outline-secondary btn-sm">
+              Reset Password
+            </a>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('admin.users_list') }}" class="btn btn-outline-secondary">Cancel</a>
+              {{ form.submit(class="btn btn-primary") }}
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

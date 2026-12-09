@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Cases | Digital Crime Evidence Locker{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Crime Cases</h1>
+    <p class="text-muted mb-0">
+      {% if current_user.role == 'investigator' %}
+        Cases currently assigned to you for investigation.
+      {% elif current_user.role == 'police_staff' %}
+        Register, manage, and assign crime cases.
+      {% else %}
+        Read-only visibility across registered crime cases.
+      {% endif %}
+    </p>
+  </div>
+  {% if current_user.role == 'police_staff' %}
+  <a href="{{ url_for('cases.cases_create') }}" class="btn btn-primary">+ Register Case</a>
+  {% endif %}
+</div>
+
+<form method="get" class="card shadow-sm mb-4">
+  <div class="card-body row g-2 align-items-end">
+    <div class="col-md-4">
+      <label for="q" class="form-label small fw-semibold">Search</label>
+      <input type="text" id="q" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Case number or title">
+    </div>
+    <div class="col-md-2">
+      <label for="status" class="form-label small fw-semibold">Status</label>
+      <select id="status" name="status" class="form-select form-select-sm">
+        <option value="">All Statuses</option>
+        {% for s in valid_statuses %}
+          <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ status_labels[s] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label for="crime_type" class="form-label small fw-semibold">Crime Category</label>
+      <select id="crime_type" name="crime_type" class="form-select form-select-sm">
+        <option value="">All Categories</option>
+        {% for ct in crime_types %}
+          <option value="{{ ct }}" {% if selected_crime_type == ct %}selected{% endif %}>{{ ct }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% if current_user.role != 'investigator' %}
+    <div class="col-md-2">
+      <label for="investigator_id" class="form-label small fw-semibold">Investigator</label>
+      <select id="investigator_id" name="investigator_id" class="form-select form-select-sm">
+        <option value="">All Investigators</option>
+        {% for inv in investigators %}
+          <option value="{{ inv.id }}" {% if selected_investigator_id == inv.id %}selected{% endif %}>{{ inv.full_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-secondary btn-sm flex-grow-1">Filter</button>
+      <a href="{{ url_for('cases.cases_list') }}" class="btn btn-outline-secondary btn-sm">Clear</a>
+    </div>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Case Number</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Assigned Investigator</th>
+          <th>Registered</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in cases %}
+        <tr>
+          <td><code>{{ c.case_number }}</code></td>
+          <td>
+            <a href="{{ url_for('cases.cases_detail', case_id=c.id) }}" class="fw-semibold text-decoration-none">
+              {{ c.title }}
+            </a>
+            <div class="small text-muted">{{ c.police_station }}</div>
+          </td>
+          <td class="small">{{ c.crime_type }}</td>
+          <td>
+            <span class="badge {% if c.priority == 'CRITICAL' %}bg-danger{% elif c.priority == 'HIGH' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+              {{ c.priority }}
+            </span>
+          </td>
+          <td>
+            <span class="badge {% if c.status == 'OPEN' %}bg-primary{% elif c.status == 'UNDER_INVESTIGATION' %}bg-info text-dark{% elif c.status == 'CLOSED' %}bg-success{% else %}bg-secondary{% endif %}">
+              {{ c.status_label }}
+            </span>
+          </td>
+          <td class="small">
+            {% if c.assigned_investigator %}
+              {{ c.assigned_investigator.full_name }}
+            {% else %}
+              <span class="text-muted">Unassigned</span>
+            {% endif %}
+          </td>
+          <td class="small text-muted">{{ c.created_at.strftime('%Y-%m-%d') }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('cases.cases_detail', case_id=c.id) }}" class="btn btn-outline-primary btn-sm">View</a>
+            {% if current_user.role == 'police_staff' and c.status != 'ARCHIVED' %}
+              <a href="{{ url_for('cases.cases_edit', case_id=c.id) }}" class="btn btn-outline-secondary btn-sm">Edit</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center text-muted py-4">No cases match the selected criteria.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if pagination.pages > 1 %}
+<nav aria-label="Case pagination" class="mt-3">
+  <ul class="pagination pagination-sm justify-content-end">
+    {% for p in pagination.iter_pages() %}
+      {% if p %}
+        <li class="page-item {% if p == pagination.page %}active{% endif %}">
+          <a class="page-link" href="{{ url_for('cases.cases_list', page=p, q=search, status=selected_status, crime_type=selected_crime_type, investigator_id=selected_investigator_id) }}">{{ p }}</a>
+        </li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

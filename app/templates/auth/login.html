@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Sign In | Digital Crime Evidence Locker{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="card auth-card">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <div class="brand-emblem mb-3">EL</div>
+        <h1 class="h4 fw-bold mb-1">Evidence Protection Locker</h1>
+        <p class="text-muted small mb-0">
+          Secure Role-Based Access Portal
+        </p>
+      </div>
+
+      <form method="post" action="{{ url_for('auth.login', next=request.args.get('next')) }}" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+          {{ form.username.label(class="form-label fw-semibold") }}
+          {{ form.username(class="form-control", placeholder="Enter assigned username", autocomplete="username", autofocus=true) }}
+          {% for err in form.username.errors %}
+            <div class="text-danger small mt-1">{{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-4">
+          {{ form.password.label(class="form-label fw-semibold") }}
+          {{ form.password(class="form-control", placeholder="Enter password", autocomplete="current-password") }}
+          {% for err in form.password.errors %}
+            <div class="text-danger small mt-1">{{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="d-grid">
+          {{ form.submit(class="btn btn-primary btn-lg") }}
+        </div>
+      </form>
+
+      <hr class="my-4">
+      <div class="small text-muted">
+        <strong>Security Notice:</strong> Access is restricted to authorized personnel.
+        Accounts temporarily lock after {{ config.MAX_FAILED_LOGIN_ATTEMPTS }} consecutive
+        failed login attempts for {{ config.ACCOUNT_LOCKOUT_MINUTES }} minutes.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

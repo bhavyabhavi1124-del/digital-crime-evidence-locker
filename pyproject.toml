@@ -1,0 +1,11 @@
+[project]
+name = "digital-crime-evidence-locker"
+version = "0.1.0"
+description = "Digital Crime Evidence Protection Locker System"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short -p no:flask"

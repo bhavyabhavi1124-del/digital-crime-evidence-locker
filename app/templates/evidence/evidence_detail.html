@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Evidence {{ evidence.evidence_code }} | Digital Crime Evidence Locker{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h1 class="h3 fw-bold mb-0"><code>{{ evidence.evidence_code }}</code> &mdash; {{ evidence.evidence_title }}</h1>
+      {% if evidence.integrity_status == 'VERIFIED' %}
+        <span class="badge bg-success">SHA-256 VERIFIED</span>
+      {% else %}
+        <span class="badge bg-danger">{{ evidence.integrity_status }}</span>
+      {% endif %}
+      <span class="badge bg-primary">{{ evidence.custody_status_label }}</span>
+      {% if evidence.is_archived %}
+        <span class="badge bg-dark">Archived</span>
+      {% endif %}
+    </div>
+    <p class="text-muted small mb-0">
+      Case: <a href="{{ url_for('cases.cases_detail', case_id=evidence.case.id) }}" class="text-decoration-none"><code>{{ evidence.case.case_number }}</code></a>
+      {% if evidence.suspect %}
+        &bull; Suspect: <a href="{{ url_for('suspects.suspects_detail', suspect_id=evidence.suspect.id) }}" class="text-decoration-none"><code>{{ evidence.suspect.suspect_code }}</code> ({{ evidence.suspect.full_name }})</a>
+      {% endif %}
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('evidence.evidence_list') }}" class="btn btn-outline-secondary btn-sm">All Evidence</a>
+    <a href="{{ url_for('custody.custody_history', evidence_id=evidence.id) }}" class="btn btn-primary btn-sm">Chain of Custody</a>
+    <a href="{{ url_for('evidence.evidence_download', evidence_id=evidence.id) }}" class="btn btn-success btn-sm">
+      Verify SHA-256 &amp; Download
+    </a>
+    {% if current_user.role == 'admin' and not evidence.is_archived %}
+    <form method="post" action="{{ url_for('evidence.evidence_archive', evidence_id=evidence.id) }}" class="m-0" onsubmit="return confirm('Archive this evidence record? Files and snapshots remain preserved.');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-outline-dark btn-sm">Archive</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-bold">Evidence &amp; Collection Metadata</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Evidence Type</dt>
+          <dd class="col-sm-8">{{ evidence.evidence_type_label }}</dd>
+          <dt class="col-sm-4">Description</dt>
+          <dd class="col-sm-8">{{ evidence.description }}</dd>
+          <dt class="col-sm-4">Collected By</dt>
+          <dd class="col-sm-8">
+            {{ evidence.collected_by_name }}
+            {% if evidence.collected_by %}
+              <span class="text-muted small">(Account: <code>{{ evidence.collected_by.username }}</code>)</span>
+            {% endif %}
+          </dd>
+          <dt class="col-sm-4">Collection Date &amp; Time</dt>
+          <dd class="col-sm-8">{{ evidence.collection_datetime.strftime('%Y-%m-%d %H:%M') }}</dd>
+          <dt class="col-sm-4">Collection Location</dt>
+          <dd class="col-sm-8">{{ evidence.collection_location }}</dd>
+          <dt class="col-sm-4">Collection Method</dt>
+          <dd class="col-sm-8">{{ evidence.collection_method }}</dd>
+          <dt class="col-sm-4">Current Custodian</dt>
+          <dd class="col-sm-8">
+            {% if evidence.current_custodian %}
+              {{ evidence.current_custodian.full_name }} (<code>{{ evidence.current_custodian.username }}</code>)
+            {% else %}
+              <span class="text-muted">Unassigned</span>
+            {% endif %}
+          </dd>
+          <dt class="col-sm-4">Storage / Locker</dt>
+          <dd class="col-sm-8">
+            {% if evidence.current_storage_location %}
+              {{ evidence.current_storage_location }} (Locker: <code>{{ evidence.current_locker_reference or '-' }}</code>)
+            {% else %}
+              <span class="text-muted">Not yet assigned to locker</span>
+            {% endif %}
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white fw-bold">File &amp; Cryptographic Integrity</div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-sm-5">Original Filename</dt>
+          <dd class="col-sm-7 text-break">{{ evidence.original_filename }}</dd>
+          <dt class="col-sm-5">File Format / MIME</dt>
+          <dd class="col-sm-7"><code>.{{ evidence.file_extension }}</code> ({{ evidence.mime_type }})</dd>
+          <dt class="col-sm-5">File Size</dt>
+          <dd class="col-sm-7">{{ evidence.file_size }} bytes ({{ (evidence.file_size / 1024)|round(2) }} KB)</dd>
+          <dt class="col-sm-5">SHA-256 Digest</dt>
+          <dd class="col-sm-7"><code class="text-break">{{ evidence.sha256_hash }}</code></dd>
+          <dt class="col-sm-5">Last Verified (UTC)</dt>
+          <dd class="col-sm-7">{{ evidence.last_verified_at.strftime('%Y-%m-%d %H:%M:%S') if evidence.last_verified_at else '-' }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Uploader Snapshot (Immutable)</div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-sm-5">Username Snapshot</dt>
+          <dd class="col-sm-7"><code>{{ evidence.uploaded_by_username_snapshot }}</code></dd>
+          <dt class="col-sm-5">Role Snapshot</dt>
+          <dd class="col-sm-7"><code>{{ evidence.uploaded_by_role_snapshot }}</code></dd>
+          <dt class="col-sm-5">Uploaded At (UTC)</dt>
+          <dd class="col-sm-7">{{ evidence.uploaded_at.strftime('%Y-%m-%d %H:%M:%S') }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
